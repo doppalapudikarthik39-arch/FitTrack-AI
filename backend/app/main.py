@@ -1,11 +1,13 @@
 from contextlib import asynccontextmanager
 import math
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
+from fastapi.staticfiles import StaticFiles
 
 from .config import ALLOWED_ORIGINS, DATABASE_URL
 from .database import Base, build_engine, create_session_factory, ensure_profile_equipment_column
@@ -74,6 +76,10 @@ def create_app(
     @app.get("/api/health", tags=["health"])
     def health_check():
         return {"status": "ok"}
+
+    frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if frontend_dist.is_dir():
+        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
 
     return app
 

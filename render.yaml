@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fittrack-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: FITTRACK_DATABASE_URL
+        value: sqlite:////tmp/fittrack.sqlite3
+      - key: FITTRACK_SESSION_COOKIE_SECURE
+        value: "true"
